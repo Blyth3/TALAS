@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Student Management')</title>
+    <title>@yield('title', 'TALAS')</title>
     
     <!-- Bootstrap 5 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -80,22 +80,71 @@
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container">
-            <a class="navbar-brand" href="{{ url('/') }}">Student Management</a>
+            <a class="navbar-brand" href="{{ url('/') }}">TALAS</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" 
                 aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
             
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
-                    @if (!request()->is('/'))
+                <ul class="navbar-nav me-auto">
+                    @auth
                     <li class="nav-item">
-                        <a class="nav-link {{ request()->is('/') ? 'active' : '' }}" href="{{ url('/') }}">
-                            <i class="fa fa-home"></i> Home
+                        <a class="nav-link {{ request()->is('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">
+                            <i class="fa fa-book-reader"></i> Reading Dashboard
+                        </a>
+                    </li>
+                    @if(auth()->user()->role === 'admin')
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->is('users*') ? 'active' : '' }}" href="{{ route('users.index') }}">
+                            <i class="fa fa-users"></i> User Management
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->is('libraries*') ? 'active' : '' }}" href="{{ route('libraries.index') }}">
+                            <i class="fa fa-book"></i> Library Management
                         </a>
                     </li>
                     @endif
-                    <!-- Students button removed -->
+            @if(auth()->user()->role === 'teacher')
+            <li class="nav-item">
+                <a class="nav-link {{ request()->is('teacher/materials*') ? 'active' : '' }}" href="{{ route('teacher.materials') }}">
+                    <i class="fa fa-book-open"></i> Reading Materials
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {{ request()->is('teacher/results*') ? 'active' : '' }}" href="{{ route('teacher.results') }}">
+                    <i class="fa fa-chart-bar"></i> Assessment Results
+                </a>
+            </li>
+            @endif
+                    @endauth
+                </ul>
+                
+                <ul class="navbar-nav">
+                    @auth
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fa fa-user"></i> {{ Auth::user()->name }}
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li>
+                                <form method="POST" action="{{ route('logout') }}" class="d-inline">
+                                    @csrf
+                                    <button type="submit" class="dropdown-item">
+                                        <i class="fa fa-sign-out-alt"></i> Logout
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                    @else
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('login') }}">
+                            <i class="fa fa-sign-in-alt"></i> Login
+                        </a>
+                    </li>
+                    @endauth
                 </ul>
             </div>
         </div>

@@ -13,11 +13,9 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        // Seed TALAS system with all necessary data
+        $this->call(TalasSystemSeeder::class);
+        $this->call(ClassRoomSeeder::class);
+        $this->call(ReadingAssessmentSeeder::class);
     }
 }

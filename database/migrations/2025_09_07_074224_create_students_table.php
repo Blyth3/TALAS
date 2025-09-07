@@ -10,19 +10,18 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-        {
+    {
         Schema::create('students', function (Blueprint $table) {
-        $table->id();
-        $table->string('studentNumber', 9)->unique();
-        $table->string('lname', 150);
-        $table->string('fname', 150);
-        $table->string('mi', 2);
-        $table->string('email', 150);
-        $table->string('contactNumber', 20);
-        $table->timestamps();
+            $table->id();
+            $table->string('student_id')->unique();
+            $table->string('first_name');
+            $table->string('last_name');
+            $table->foreignId('class_room_id')->constrained()->onDelete('cascade');
+            $table->string('grade_level');
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
         });
-}
-
+    }
 
     /**
      * Reverse the migrations.
