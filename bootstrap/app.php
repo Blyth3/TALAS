@@ -13,6 +13,16 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
+            'guest' => \App\Http\Middleware\RedirectIfAuthenticated::class,
+            'security.headers' => \App\Http\Middleware\SecurityHeaders::class,
+            'prevent.back' => \App\Http\Middleware\PreventBackAfterLogin::class,
+            'role' => \App\Http\Middleware\RoleBasedAccess::class,
+        ]);
+        
+        // Apply security headers globally
+        $middleware->web(append: [
+            \App\Http\Middleware\SecurityHeaders::class,
+            \App\Http\Middleware\PreventBackAfterLogin::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

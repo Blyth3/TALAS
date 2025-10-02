@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
     {
         // Seed TALAS system with all necessary data
         $this->call(TalasSystemSeeder::class);
+        $this->call(SanFernandoLocationSeeder::class);
         $this->call(ClassRoomSeeder::class);
         $this->call(ReadingAssessmentSeeder::class);
     }

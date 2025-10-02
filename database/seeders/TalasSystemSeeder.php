@@ -45,23 +45,23 @@ class TalasSystemSeeder extends Seeder
             'email_verified_at' => now(),
         ]);
 
-        // Create sample office head users
+        // Create sample admin users
         User::create([
-            'userid' => 'OFH001',
+            'userid' => 'ADM002',
             'name' => 'Michael Brown',
             'email' => 'michael.brown@talas.com',
-            'password' => Hash::make('office123'),
-            'role' => 'office head',
+            'password' => Hash::make('admin123'),
+            'role' => 'admin',
             'office' => 'Administration Office',
             'email_verified_at' => now(),
         ]);
 
         User::create([
-            'userid' => 'OFH002',
+            'userid' => 'ADM003',
             'name' => 'Emily Davis',
             'email' => 'emily.davis@talas.com',
-            'password' => Hash::make('office123'),
-            'role' => 'office head',
+            'password' => Hash::make('admin123'),
+            'role' => 'admin',
             'office' => 'Finance Office',
             'email_verified_at' => now(),
         ]);
@@ -78,11 +78,11 @@ class TalasSystemSeeder extends Seeder
         ]);
 
         User::create([
-            'userid' => 'OFH003',
+            'userid' => 'ADM004',
             'name' => 'Lisa Anderson',
             'email' => 'lisa.anderson@talas.com',
-            'password' => Hash::make('office123'),
-            'role' => 'office head',
+            'password' => Hash::make('admin123'),
+            'role' => 'admin',
             'office' => 'Human Resources',
             'email_verified_at' => now(),
         ]);

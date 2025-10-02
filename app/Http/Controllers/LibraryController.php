@@ -7,9 +7,11 @@ use App\Models\Library;
 use App\Models\ReadingAssessmentQuestion;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
+use App\Traits\LogsActivity;
 
 class LibraryController extends Controller
 {
+    use LogsActivity;
     /**
      * Display a listing of the resource.
      */
@@ -40,11 +42,16 @@ class LibraryController extends Controller
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
             'file' => 'required|file|mimes:pdf,doc,docx,txt|max:10240', // 10MB max
-            'category' => 'required|string|in:reading,comprehension,fluency,vocabulary',
             'test_type' => 'required|string|in:pre-test,post-test',
-            'grade_level' => 'required|string|in:K,1,2,3,4,5,6,7,8,9,10,11,12',
-            'reading_passage' => 'nullable|string',
-            'time_limit_minutes' => 'nullable|integer|min:1|max:60',
+            'grade_level' => 'required|string|in:11,12',
+            'reading_passage' => 'required|string', // Made required
+            'questions' => 'required|array|min:1', // Questions array required, min 1
+            'questions.*.question' => 'required|string',
+            'questions.*.option_a' => 'required|string',
+            'questions.*.option_b' => 'required|string',
+            'questions.*.option_c' => 'required|string',
+            'questions.*.option_d' => 'required|string',
+            'questions.*.correct_answer' => 'required|string|in:A,B,C,D',
         ]);
 
         // Handle file upload
@@ -60,16 +67,31 @@ class LibraryController extends Controller
             'file_name' => $file->getClientOriginalName(),
             'file_size' => $file->getSize(),
             'file_type' => $file->getMimeType(),
-            'category' => $request->category,
+            'category' => 'comprehension', // Always set to comprehension for reading assessments
             'test_type' => $request->test_type,
             'grade_level' => $request->grade_level,
             'uploaded_by' => Auth::id(),
             'reading_passage' => $request->reading_passage,
-            'time_limit_minutes' => $request->time_limit_minutes ?? 10,
         ]);
 
+        // Create questions
+        foreach ($request->questions as $index => $questionData) {
+            $library->questions()->create([
+                'question' => $questionData['question'],
+                'option_a' => $questionData['option_a'],
+                'option_b' => $questionData['option_b'],
+                'option_c' => $questionData['option_c'],
+                'option_d' => $questionData['option_d'],
+                'correct_answer' => $questionData['correct_answer'],
+                'question_order' => $index + 1,
+            ]);
+        }
+
+        // Log upload activity
+        self::logUpload('library', $library->title, $file->getClientOriginalName());
+
         return redirect()->route('libraries.index')
-            ->with('success', 'Material uploaded successfully.');
+            ->with('success', 'Material uploaded successfully with ' . count($request->questions) . ' questions.');
     }
 
     /**
@@ -98,20 +120,14 @@ class LibraryController extends Controller
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
             'file' => 'nullable|file|mimes:pdf,doc,docx,txt|max:10240',
-            'category' => 'required|string|in:reading,comprehension,fluency,vocabulary',
-            'grade_level' => 'required|string|in:K,1,2,3,4,5,6,7,8,9,10,11,12',
-            'reading_passage' => 'nullable|string',
-            'time_limit_minutes' => 'nullable|integer|min:1|max:60',
+            'grade_level' => 'required|string|in:11,12',
             'is_active' => 'boolean',
         ]);
 
         $data = [
             'title' => $request->title,
             'description' => $request->description,
-            'category' => $request->category,
             'grade_level' => $request->grade_level,
-            'reading_passage' => $request->reading_passage,
-            'time_limit_minutes' => $request->time_limit_minutes ?? 10,
             'is_active' => $request->boolean('is_active'),
         ];
 
@@ -182,7 +198,153 @@ class LibraryController extends Controller
             ]);
         }
 
-        return redirect()->route('libraries.show', $library)
+        return redirect()->route('libraries.manage', $library)
             ->with('success', 'Questions added successfully.');
+    }
+
+    /**
+     * Show the unified management interface for passage and questions
+     */
+    public function manage(Library $library)
+    {
+        $library->load(['uploader', 'questions']);
+        return view('admin.libraries.manage', compact('library'));
+    }
+
+    /**
+     * Show the questions management interface
+     */
+    public function questions(Library $library)
+    {
+        $library->load(['uploader', 'questions']);
+        return view('admin.libraries.questions', compact('library'));
+    }
+
+
+    /**
+     * Show the form for editing a question
+     */
+    public function editQuestion(ReadingAssessmentQuestion $question)
+    {
+        // Debug: Log the question ID and library
+        \Log::info('Editing question', [
+            'question_id' => $question->id,
+            'library_id' => $question->library_id,
+            'library_title' => $question->library->title ?? 'Unknown'
+        ]);
+        
+        $library = $question->library;
+        return view('admin.libraries.edit-question', compact('question', 'library'));
+    }
+
+    /**
+     * Update a specific question
+     */
+    public function updateQuestion(Request $request, ReadingAssessmentQuestion $question)
+    {
+        $request->validate([
+            'question' => 'required|string',
+            'option_a' => 'required|string',
+            'option_b' => 'required|string',
+            'option_c' => 'required|string',
+            'option_d' => 'required|string',
+            'correct_answer' => 'required|string|in:A,B,C,D',
+            'explanation' => 'nullable|string',
+        ]);
+
+        $question->update([
+            'question' => $request->question,
+            'option_a' => $request->option_a,
+            'option_b' => $request->option_b,
+            'option_c' => $request->option_c,
+            'option_d' => $request->option_d,
+            'correct_answer' => $request->correct_answer,
+            'explanation' => $request->explanation,
+        ]);
+
+        return redirect()->route('libraries.manage', $question->library)
+            ->with('success', 'Question updated successfully.');
+    }
+
+    /**
+     * Delete a specific question
+     */
+    public function deleteQuestion(ReadingAssessmentQuestion $question)
+    {
+        $library = $question->library;
+        $question->delete();
+        
+        return redirect()->back()
+            ->with('success', 'Question deleted successfully.');
+    }
+
+    public function export($format)
+    {
+        try {
+            $libraries = Library::with(['questions', 'uploader'])->get();
+            
+            if ($format === 'excel') {
+                return $this->exportToExcel($libraries);
+            } elseif ($format === 'pdf') {
+                return $this->exportToPDF($libraries);
+            }
+            
+            return redirect()->back()->with('error', 'Invalid export format.');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Export failed: ' . $e->getMessage());
+        }
+    }
+
+    private function exportToExcel($libraries)
+    {
+        $filename = 'libraries_export_' . date('Y-m-d_H-i-s') . '.csv';
+        
+        $csv = "ID,Title,Test Type,Grade Level,Questions Count,Uploaded By,Created At,Updated At\n";
+        
+        foreach ($libraries as $library) {
+            $csv .= $library->id . ",";
+            $csv .= '"' . str_replace('"', '""', $library->title) . '",';
+            $csv .= $library->test_type . ",";
+            $csv .= $library->grade_level . ",";
+            $csv .= $library->questions->count() . ",";
+            $csv .= '"' . str_replace('"', '""', $library->uploader->name ?? 'Unknown') . '",';
+            $csv .= $library->created_at->format('Y-m-d H:i:s') . ",";
+            $csv .= $library->updated_at->format('Y-m-d H:i:s') . "\n";
+        }
+
+        return response($csv, 200, [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Cache-Control' => 'no-cache, no-store, must-revalidate',
+            'Pragma' => 'no-cache',
+            'Expires' => '0'
+        ]);
+    }
+
+    private function exportToPDF($libraries)
+    {
+        $filename = 'libraries_export_' . date('Y-m-d_H-i-s') . '.txt';
+        
+        $content = "Library Management Export\n";
+        $content .= "Generated on: " . date('Y-m-d H:i:s') . "\n\n";
+        
+        foreach ($libraries as $library) {
+            $content .= "ID: {$library->id}\n";
+            $content .= "Title: {$library->title}\n";
+            $content .= "Test Type: {$library->test_type}\n";
+            $content .= "Grade Level: {$library->grade_level}\n";
+            $content .= "Questions: {$library->questions->count()}\n";
+            $content .= "Uploaded By: " . ($library->uploader->name ?? 'Unknown') . "\n";
+            $content .= "Created: {$library->created_at->format('Y-m-d H:i:s')}\n";
+            $content .= "---\n";
+        }
+
+        return response($content, 200, [
+            'Content-Type' => 'text/plain',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Cache-Control' => 'no-cache, no-store, must-revalidate',
+            'Pragma' => 'no-cache',
+            'Expires' => '0'
+        ]);
     }
 }

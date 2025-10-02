@@ -20,12 +20,14 @@ class Library extends Model
         'uploaded_by',
         'is_active',
         'reading_passage',
-        'time_limit_minutes',
+    ];
+
+    protected $attributes = [
+        'category' => 'comprehension',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
-        'time_limit_minutes' => 'integer',
         'file_size' => 'integer',
     ];
 

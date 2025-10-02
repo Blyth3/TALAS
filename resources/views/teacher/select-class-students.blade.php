@@ -22,9 +22,6 @@
                     <div class="row">
                         <div class="col-md-6">
                             <p><strong>Title:</strong> {{ $library->title }}</p>
-                            <p><strong>Category:</strong> 
-                                <span class="badge bg-info">{{ ucfirst($library->category) }}</span>
-                            </p>
                             <p><strong>Test Type:</strong> 
                                 <span class="badge {{ $library->test_type === 'pre-test' ? 'bg-warning' : 'bg-success' }}">
                                     {{ ucfirst($library->test_type) }}
@@ -32,12 +29,18 @@
                             </p>
                         </div>
                         <div class="col-md-6">
-                            <p><strong>Grade Level:</strong> {{ $library->grade_level }}</p>
-                            <p><strong>Time Limit:</strong> {{ $library->time_limit_minutes }} minutes</p>
+                            <p><strong>Grade Level:</strong> 
+                                <span class="badge bg-secondary">Grade {{ $library->grade_level }}</span>
+                                <span class="badge bg-info ms-2">Restricted Access</span>
+                            </p>
                             <p><strong>Questions:</strong> 
                                 <span class="badge bg-primary">{{ $library->questions->count() }} questions</span>
                             </p>
                         </div>
+                    </div>
+                    <div class="alert alert-warning mt-3 mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Assessment Restriction:</strong> Each student can only take each test type (pre-test or post-test) once per material. Students who have already taken this test will be marked as "Already Taken" and cannot retake it.
                     </div>
                 </div>
             </div>
@@ -49,8 +52,10 @@
             <div class="col-12">
                 <div class="alert alert-warning" role="alert">
                     <i class="fas fa-exclamation-triangle me-2"></i>
-                    <strong>No Classes Found!</strong> You don't have any classes assigned to you. 
-                    Please contact your administrator to assign classes.
+                    <strong>No Classes Found for Grade {{ $library->grade_level }}!</strong> 
+                    You don't have any classes assigned for Grade {{ $library->grade_level }} students. 
+                    This material is restricted to Grade {{ $library->grade_level }} students only.
+                    Please contact your administrator to assign Grade {{ $library->grade_level }} classes.
                 </div>
             </div>
         </div>
@@ -131,16 +136,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const studentSelect = document.getElementById('student_id');
     const startBtn = document.getElementById('startAssessmentBtn');
     
-    // Store students data
-    const studentsData = @json($classes->mapWithKeys(function($class) {
-        return [$class->id => $class->students->map(function($student) {
-            return [
-                'id' => $student->id,
-                'name' => $student->full_name,
-                'student_id' => $student->student_id
-            ];
-        })];
-    }));
+    // Store students data with assessment history
+    const studentsData = @json($studentsData);
 
     classSelect.addEventListener('change', function() {
         const classId = this.value;
@@ -152,7 +149,18 @@ document.addEventListener('DOMContentLoaded', function() {
             studentsData[classId].forEach(function(student) {
                 const option = document.createElement('option');
                 option.value = student.id;
-                option.textContent = `${student.name} (${student.student_id})`;
+                
+                // Add visual indicator for students who have already taken the test
+                let statusText = '';
+                if (student.has_taken_test) {
+                    statusText = ' - [TAKEN] Already Taken';
+                    option.style.color = '#dc3545'; // Red color for taken
+                } else {
+                    statusText = ' - [AVAILABLE] Available';
+                    option.style.color = '#198754'; // Green color for available
+                }
+                
+                option.textContent = `${student.name} (${student.student_id})${statusText}`;
                 studentSelect.appendChild(option);
             });
             studentSelect.disabled = false;
@@ -160,7 +168,25 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     studentSelect.addEventListener('change', function() {
-        startBtn.disabled = !this.value;
+        const studentId = this.value;
+        const classId = classSelect.value;
+        
+        if (!studentId) {
+            startBtn.disabled = true;
+            return;
+        }
+        
+        // Check if student has already taken the test
+        const selectedStudent = studentsData[classId]?.find(s => s.id == studentId);
+        if (selectedStudent && selectedStudent.has_taken_test) {
+            startBtn.disabled = true;
+            startBtn.innerHTML = '<i class="fas fa-ban me-2"></i>Already Taken';
+            startBtn.className = 'btn btn-danger btn-lg';
+        } else {
+            startBtn.disabled = false;
+            startBtn.innerHTML = '<i class="fas fa-play me-2"></i>Start Assessment';
+            startBtn.className = 'btn btn-primary btn-lg';
+        }
     });
 
     // Form validation
@@ -171,6 +197,14 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!classId || !studentId) {
             e.preventDefault();
             alert('Please select both a class and a student before starting the assessment.');
+            return false;
+        }
+        
+        // Check if student has already taken the test
+        const selectedStudent = studentsData[classId]?.find(s => s.id == studentId);
+        if (selectedStudent && selectedStudent.has_taken_test) {
+            e.preventDefault();
+            alert('This student has already taken this test. Each student can only take each test type once per material.');
             return false;
         }
     });

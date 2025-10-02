@@ -23,6 +23,14 @@ class ReadingAssessmentQuestion extends Model
         'question_order' => 'integer',
     ];
 
+    /**
+     * Get the route key for the model.
+     */
+    public function getRouteKeyName()
+    {
+        return 'id';
+    }
+
     public function library(): BelongsTo
     {
         return $this->belongsTo(Library::class);

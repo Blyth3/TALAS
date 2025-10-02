@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('file_name');
             $table->integer('file_size');
             $table->string('file_type');
-            $table->string('category')->default('reading');
+            $table->string('category')->default('comprehension');
             $table->string('grade_level');
             $table->foreignId('uploaded_by')->constrained('users')->onDelete('cascade');
             $table->boolean('is_active')->default(true);

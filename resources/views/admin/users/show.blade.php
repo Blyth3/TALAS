@@ -55,9 +55,21 @@
                                             <span class="badge bg-primary">
                                                 <i class="fas fa-chalkboard-teacher me-1"></i>Teacher
                                             </span>
-                                        @elseif($user->role === 'office head')
+                                        @elseif($user->role === 'school_coordinator')
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-book-reader me-1"></i>School Reading Coordinator
+                                            </span>
+                                        @elseif($user->role === 'district_coordinator')
+                                            <span class="badge bg-info">
+                                                <i class="fas fa-map-marker-alt me-1"></i>District Reading Coordinator
+                                            </span>
+                                        @elseif($user->role === 'division_coordinator')
                                             <span class="badge bg-warning">
-                                                <i class="fas fa-user-tie me-1"></i>Office Head
+                                                <i class="fas fa-building me-1"></i>Division Reading Coordinator
+                                            </span>
+                                        @elseif($user->role === 'clmd_coordinator')
+                                            <span class="badge bg-secondary">
+                                                <i class="fas fa-globe me-1"></i>CLMD Reading Coordinator
                                             </span>
                                         @endif
                                     </td>
@@ -68,11 +80,11 @@
                                 </tr>
                                 <tr>
                                     <td><strong>Created:</strong></td>
-                                    <td>{{ $user->created_at->format('F d, Y \a\t H:i') }}</td>
+                                    <td>{{ $user->created_at ? $user->created_at->format('F d, Y \a\t H:i') : 'N/A' }}</td>
                                 </tr>
                                 <tr>
                                     <td><strong>Last Updated:</strong></td>
-                                    <td>{{ $user->updated_at->format('F d, Y \a\t H:i') }}</td>
+                                    <td>{{ $user->updated_at ? $user->updated_at->format('F d, Y \a\t H:i') : 'N/A' }}</td>
                                 </tr>
                             </table>
                         </div>

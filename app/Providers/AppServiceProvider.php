@@ -19,6 +19,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Set the default pagination view to Bootstrap 5
+        \Illuminate\Pagination\Paginator::defaultView('vendor.pagination.bootstrap-5');
+        \Illuminate\Pagination\Paginator::defaultSimpleView('vendor.pagination.simple-bootstrap-5');
     }
 }

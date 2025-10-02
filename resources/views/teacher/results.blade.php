@@ -4,146 +4,199 @@
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2 class="mb-0">
-            <i class="fas fa-chart-bar text-primary me-2"></i>Assessment Results
+            <i class="fas fa-chart-bar text-primary me-2"></i>Reading Comprehension Assessment Results
         </h2>
         <a href="{{ route('teacher.materials') }}" class="btn btn-outline-primary btn-custom">
             <i class="fas fa-book-open me-2"></i>View Materials
         </a>
     </div>
 
+    <!-- Filter Section -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" action="{{ route('teacher.results') }}" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label for="test_type" class="form-label fw-semibold">
+                        <i class="fas fa-filter text-primary me-2"></i>Filter by Test Type
+                    </label>
+                    <select name="test_type" id="test_type" class="form-select" onchange="this.form.submit()">
+                        <option value="all" {{ $testType === 'all' ? 'selected' : '' }}>All Tests</option>
+                        <option value="pre-test" {{ $testType === 'pre-test' ? 'selected' : '' }}>Pre-Test Only</option>
+                        <option value="post-test" {{ $testType === 'post-test' ? 'selected' : '' }}>Post-Test Only</option>
+                    </select>
+                </div>
+                <div class="col-md-8">
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search me-2"></i>Apply Filter
+                        </button>
+                        <a href="{{ route('teacher.results') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i>Clear Filter
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
     @if($assessments->count() > 0)
         <!-- Summary Cards -->
         <div class="row mb-4">
             <div class="col-md-3">
-                <div class="card bg-primary text-white">
+                <div class="card border">
                     <div class="card-body text-center">
-                        <i class="fas fa-clipboard-list fa-2x mb-2"></i>
-                        <h4>{{ $assessments->total() }}</h4>
-                        <p class="mb-0">Total Assessments</p>
+                        <i class="fas fa-clipboard-list fa-2x mb-2 text-muted"></i>
+                        <h4 class="text-dark">{{ $assessments->total() }}</h4>
+                        <p class="mb-0 text-muted">
+                            @if($testType === 'all')
+                                Total Assessments
+                            @elseif($testType === 'pre-test')
+                                Pre-Test Assessments
+                            @elseif($testType === 'post-test')
+                                Post-Test Assessments
+                            @else
+                                Total Assessments
+                            @endif
+                        </p>
                     </div>
                 </div>
             </div>
             <div class="col-md-3">
-                <div class="card bg-success text-white">
+                <div class="card border">
                     <div class="card-body text-center">
-                        <i class="fas fa-star fa-2x mb-2"></i>
-                        <h4>{{ $assessments->where('level', 'advanced')->count() }}</h4>
-                        <p class="mb-0">Advanced Level</p>
+                        <i class="fas fa-star fa-2x mb-2 text-success"></i>
+                        <h4 class="text-dark">{{ $assessments->where('assessment_level', 'Independent')->count() }}</h4>
+                        <p class="mb-0 text-muted">Independent Level</p>
                     </div>
                 </div>
             </div>
             <div class="col-md-3">
-                <div class="card bg-warning text-white">
+                <div class="card border">
                     <div class="card-body text-center">
-                        <i class="fas fa-chart-line fa-2x mb-2"></i>
-                        <h4>{{ $assessments->where('level', 'intermediate')->count() }}</h4>
-                        <p class="mb-0">Intermediate Level</p>
+                        <i class="fas fa-chart-line fa-2x mb-2 text-warning"></i>
+                        <h4 class="text-dark">{{ $assessments->where('assessment_level', 'Instructional')->count() }}</h4>
+                        <p class="mb-0 text-muted">Instructional Level</p>
                     </div>
                 </div>
             </div>
             <div class="col-md-3">
-                <div class="card bg-info text-white">
+                <div class="card border">
                     <div class="card-body text-center">
-                        <i class="fas fa-seedling fa-2x mb-2"></i>
-                        <h4>{{ $assessments->where('level', 'beginner')->count() }}</h4>
-                        <p class="mb-0">Beginner Level</p>
+                        <i class="fas fa-exclamation-triangle fa-2x mb-2 text-danger"></i>
+                        <h4 class="text-dark">{{ $assessments->where('assessment_level', 'Frustration')->count() }}</h4>
+                        <p class="mb-0 text-muted">Frustration Level</p>
                     </div>
                 </div>
             </div>
         </div>
 
         <!-- Results Table -->
-        <div class="table-container">
-            <div class="table-responsive">
-                <table class="table table-hover">
-                    <thead class="table-dark">
-                        <tr>
-                            <th>Student</th>
-                            <th>Grade</th>
-                            <th>Assessment Type</th>
-                            <th>Score</th>
-                            <th>Percentage</th>
-                            <th>Level</th>
-                            <th>Date</th>
-                            <th>Notes</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($assessments as $assessment)
-                        <tr>
-                            <td>
-                                <div class="d-flex align-items-center">
-                                    <div class="avatar-circle me-2">
-                                        {{ strtoupper(substr($assessment->student_name, 0, 1)) }}
-                                    </div>
-                                    <strong>{{ $assessment->student_name }}</strong>
-                                </div>
-                            </td>
-                            <td>
-                                <span class="badge bg-info">Grade {{ $assessment->grade_level }}</span>
-                            </td>
-                            <td>
-                                <span class="badge bg-secondary">{{ ucfirst($assessment->assessment_type) }}</span>
-                            </td>
-                            <td>
-                                <strong>{{ $assessment->score }}/{{ $assessment->max_score }}</strong>
-                            </td>
-                            <td>
-                                <div class="d-flex align-items-center">
-                                    <div class="progress me-2" style="width: 60px; height: 20px;">
-                                        <div class="progress-bar 
-                                            @if($assessment->percentage >= 80) bg-success
-                                            @elseif($assessment->percentage >= 60) bg-warning
-                                            @else bg-danger
-                                            @endif" 
-                                            style="width: {{ $assessment->percentage }}%">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Assessment Results</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="border-0">Student</th>
+                                <th class="border-0">Grade</th>
+                                <th class="border-0">Test Type</th>
+                                <th class="border-0">Score</th>
+                                <th class="border-0">Percentage</th>
+                                <th class="border-0">Reading Level</th>
+                                <th class="border-0">Reading Comprehension Level</th>
+                                <th class="border-0">Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($assessments as $assessment)
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 32px; height: 32px;">
+                                            <span class="fw-semibold text-dark">{{ strtoupper(substr($assessment->student_name, 0, 1)) }}</span>
                                         </div>
+                                        <span class="fw-medium text-dark">{{ $assessment->student_name }}</span>
                                     </div>
-                                    <span class="fw-bold">{{ number_format($assessment->percentage, 1) }}%</span>
-                                </div>
-                            </td>
-                            <td>
-                                @if($assessment->level === 'advanced')
-                                    <span class="badge bg-success">
-                                        <i class="fas fa-star me-1"></i>Advanced
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border">Grade {{ $assessment->grade_level }}</span>
+                                </td>
+                                <td>
+                                    @if($assessment->test_type === 'pre-test')
+                                        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary">
+                                            <i class="fas fa-play me-1"></i>Pre-Test
+                                        </span>
+                                    @elseif($assessment->test_type === 'post-test')
+                                        <span class="badge bg-success bg-opacity-10 text-success border border-success">
+                                            <i class="fas fa-check me-1"></i>Post-Test
+                                        </span>
+                                    @else
+                                        <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary">
+                                            {{ ucfirst($assessment->test_type) }}
+                                        </span>
+                                    @endif
+                                </td>
+                                <td>
+                                    <span class="fw-semibold text-dark">{{ $assessment->score }}/{{ $assessment->max_score }}</span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="progress me-2" style="width: 60px; height: 20px;">
+                                            <div class="progress-bar 
+                                                @if($assessment->percentage >= 80) bg-success
+                                                @elseif($assessment->percentage >= 60) bg-warning
+                                                @else bg-danger
+                                                @endif" 
+                                                style="width: {{ $assessment->percentage }}%">
+                                            </div>
+                                        </div>
+                                        <span class="fw-semibold text-dark">{{ number_format($assessment->percentage, 1) }}%</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info bg-opacity-10 text-info border border-info">
+                                        {{ ucfirst($assessment->level) }}
                                     </span>
-                                @elseif($assessment->level === 'intermediate')
-                                    <span class="badge bg-warning">
-                                        <i class="fas fa-chart-line me-1"></i>Intermediate
-                                    </span>
-                                @else
-                                    <span class="badge bg-info">
-                                        <i class="fas fa-seedling me-1"></i>Beginner
-                                    </span>
-                                @endif
-                            </td>
-                            <td>
-                                <small>{{ $assessment->assessment_date->format('M d, Y') }}</small>
-                                <br>
-                                <small class="text-muted">{{ $assessment->assessment_date->format('h:i A') }}</small>
-                            </td>
-                            <td>
-                                @if($assessment->notes)
-                                    <small class="text-muted">{{ $assessment->notes }}</small>
-                                @else
-                                    <small class="text-muted">-</small>
-                                @endif
-                            </td>
-                        </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+                                </td>
+                                <td>
+                                    @if($assessment->assessment_level === 'Independent')
+                                        <span class="badge bg-success bg-opacity-10 text-success border border-success">
+                                            Independent
+                                        </span>
+                                    @elseif($assessment->assessment_level === 'Instructional')
+                                        <span class="badge bg-warning bg-opacity-10 text-warning border border-warning">
+                                            Instructional
+                                        </span>
+                                    @else
+                                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger">
+                                            Frustration
+                                        </span>
+                                    @endif
+                                </td>
+                                <td>
+                                    <div class="text-muted">
+                                        <div>{{ $assessment->assessment_date ? $assessment->assessment_date->format('M d, Y') : 'N/A' }}</div>
+                                        <small>{{ $assessment->assessment_date ? $assessment->assessment_date->format('h:i A') : 'N/A' }}</small>
+                                    </div>
+                                </td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
             </div>
             
-            <div class="d-flex justify-content-center mt-4">
-                {{ $assessments->links() }}
-            </div>
+            {{-- Pagination inside the card --}}
+            {{ $assessments->appends(request()->query())->links() }}
         </div>
     @else
         <div class="text-center py-5">
             <i class="fas fa-chart-bar fa-4x text-muted mb-3"></i>
             <h4 class="text-muted">No Assessment Results Found</h4>
-            <p class="text-muted">Assessment results will appear here once students complete reading assessments.</p>
+            <p class="text-muted">Reading comprehension assessment results will appear here once students complete assessments.</p>
             <a href="{{ route('teacher.materials') }}" class="btn btn-primary btn-custom">
                 <i class="fas fa-book-open me-2"></i>View Reading Materials
             </a>
@@ -152,17 +205,11 @@
 </div>
 
 <style>
-.avatar-circle {
-    width: 35px;
-    height: 35px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-weight: bold;
-    font-size: 14px;
+.table-container {
+    background: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 0.375rem;
+    padding: 1.5rem;
 }
 
 .progress {
@@ -172,6 +219,16 @@
 
 .progress-bar {
     transition: width 0.6s ease;
+}
+
+.card {
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    border: 1px solid #dee2e6;
+}
+
+.card-header {
+    border-bottom: 1px solid #dee2e6;
+    background-color: #f8f9fa;
 }
 </style>
 @endsection

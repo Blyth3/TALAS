@@ -18,19 +18,13 @@
                     <div class="col-md-6">
                         <div class="d-flex align-items-center mb-3">
                             <div class="me-3">
-                                @if($library->file_type === 'application/pdf')
-                                    <i class="fas fa-file-pdf text-danger fa-4x"></i>
-                                @elseif(str_contains($library->file_type, 'word'))
-                                    <i class="fas fa-file-word text-primary fa-4x"></i>
-                                @else
-                                    <i class="fas fa-file-alt text-secondary fa-4x"></i>
-                                @endif
+                                <i class="fas fa-book text-primary fa-4x"></i>
                             </div>
                             <div>
                                 <h4 class="mb-1">{{ $library->title }}</h4>
                                 <div class="mb-2">
-                                    <span class="badge bg-info me-2">{{ ucfirst($library->category) }}</span>
                                     <span class="badge bg-secondary">Grade {{ $library->grade_level }}</span>
+                                    <span class="badge bg-info ms-2">Access Restricted to Grade {{ $library->grade_level }} Students</span>
                                 </div>
                                 <small class="text-muted">
                                     <i class="fas fa-user me-1"></i>
@@ -43,8 +37,8 @@
                         <div class="text-end">
                             <div class="mb-2">
                                 <span class="badge bg-warning fs-6">
-                                    <i class="fas fa-clock me-1"></i>
-                                    {{ $library->time_limit_minutes }} minutes
+                                    <i class="fas fa-question-circle me-1"></i>
+                                    {{ $library->questions->count() }} Questions
                                 </span>
                             </div>
                             <div class="mb-2">
@@ -111,24 +105,12 @@
                 </h5>
                 <ul class="list-unstyled">
                     <li class="mb-3">
-                        <strong><i class="fas fa-book me-2 text-primary"></i>Category:</strong>
-                        <span class="badge bg-info ms-2">{{ ucfirst($library->category) }}</span>
-                    </li>
-                    <li class="mb-3">
                         <strong><i class="fas fa-graduation-cap me-2 text-primary"></i>Grade Level:</strong>
                         <span class="badge bg-secondary ms-2">Grade {{ $library->grade_level }}</span>
                     </li>
                     <li class="mb-3">
-                        <strong><i class="fas fa-clock me-2 text-primary"></i>Time Limit:</strong>
-                        <span class="ms-2">{{ $library->time_limit_minutes }} minutes</span>
-                    </li>
-                    <li class="mb-3">
                         <strong><i class="fas fa-question-circle me-2 text-primary"></i>Questions:</strong>
                         <span class="ms-2">{{ $library->questions->count() }} questions</span>
-                    </li>
-                    <li class="mb-3">
-                        <strong><i class="fas fa-file me-2 text-primary"></i>File Type:</strong>
-                        <span class="ms-2">{{ $library->file_type }}</span>
                     </li>
                     <li class="mb-3">
                         <strong><i class="fas fa-weight me-2 text-primary"></i>File Size:</strong>

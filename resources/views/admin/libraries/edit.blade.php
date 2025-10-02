@@ -19,28 +19,12 @@
                     @method('PUT')
                     
                     <div class="row">
-                        <div class="col-md-6">
+                        <div class="col-md-12">
                             <div class="mb-3">
                                 <label for="title" class="form-label">Title <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control @error('title') is-invalid @enderror" 
                                        id="title" name="title" value="{{ old('title', $library->title) }}" required>
                                 @error('title')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label for="category" class="form-label">Category <span class="text-danger">*</span></label>
-                                <select class="form-select @error('category') is-invalid @enderror" 
-                                        id="category" name="category" required>
-                                    <option value="">Select Category</option>
-                                    <option value="reading" {{ old('category', $library->category) == 'reading' ? 'selected' : '' }}>Reading</option>
-                                    <option value="comprehension" {{ old('category', $library->category) == 'comprehension' ? 'selected' : '' }}>Comprehension</option>
-                                    <option value="fluency" {{ old('category', $library->category) == 'fluency' ? 'selected' : '' }}>Fluency</option>
-                                    <option value="vocabulary" {{ old('category', $library->category) == 'vocabulary' ? 'selected' : '' }}>Vocabulary</option>
-                                </select>
-                                @error('category')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
@@ -54,23 +38,10 @@
                                 <select class="form-select @error('grade_level') is-invalid @enderror" 
                                         id="grade_level" name="grade_level" required>
                                     <option value="">Select Grade Level</option>
-                                    <option value="K" {{ old('grade_level', $library->grade_level) == 'K' ? 'selected' : '' }}>Kindergarten</option>
-                                    @for($i = 1; $i <= 12; $i++)
-                                        <option value="{{ $i }}" {{ old('grade_level', $library->grade_level) == $i ? 'selected' : '' }}>Grade {{ $i }}</option>
-                                    @endfor
+                                    <option value="11" {{ old('grade_level', $library->grade_level) == '11' ? 'selected' : '' }}>Grade 11</option>
+                                    <option value="12" {{ old('grade_level', $library->grade_level) == '12' ? 'selected' : '' }}>Grade 12</option>
                                 </select>
                                 @error('grade_level')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label for="time_limit_minutes" class="form-label">Time Limit (minutes)</label>
-                                <input type="number" class="form-control @error('time_limit_minutes') is-invalid @enderror" 
-                                       id="time_limit_minutes" name="time_limit_minutes" 
-                                       value="{{ old('time_limit_minutes', $library->time_limit_minutes) }}" min="1" max="60">
-                                @error('time_limit_minutes')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
@@ -96,16 +67,6 @@
                         @enderror
                     </div>
 
-                    <div class="mb-3">
-                        <label for="reading_passage" class="form-label">Reading Passage (Optional)</label>
-                        <textarea class="form-control @error('reading_passage') is-invalid @enderror" 
-                                  id="reading_passage" name="reading_passage" rows="8" 
-                                  placeholder="Enter the reading passage text here...">{{ old('reading_passage', $library->reading_passage) }}</textarea>
-                        <div class="form-text">This text will be displayed to students during the assessment.</div>
-                        @error('reading_passage')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
 
                     <div class="mb-3">
                         <div class="form-check">
